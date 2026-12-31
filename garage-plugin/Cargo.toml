@@ -1,0 +1,14 @@
+[package]
+name = "legacymotors_garage"
+version = "2.0.0"
+edition = "2024"
+publish = false
+description = "Makes the cars Legacy Motors brings to the player."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"
