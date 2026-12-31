@@ -14,6 +14,7 @@ Catalog.PACKS = {
     pack4 = "GTA 5 Cars - Pack 4",
     pack5 = "GTA 5 Cars - Pack 5",
     pack6 = "GTA 5 Cars - Pack 6",
+    pack7 = "GTA 5 Cars - Pack 7",
     vigilante = "GTA 5 Cars - Vigilante",
 }
 
@@ -23,6 +24,9 @@ Catalog.CLASSES = {
     { id = 6, name = "Sports" },
     { id = 5, name = "Sports Classics" },
     { id = 4, name = "Muscle" },
+    { id = 9, name = "Off-Road" },
+    { id = 2, name = "SUVs" },
+    { id = 3, name = "Coupes" },
     { id = 1, name = "Sedans" },
     { id = 0, name = "Compacts" },
 }
@@ -34,6 +38,9 @@ Catalog.CLASS_PRICES = {
     [6] = { 115000, 420000 }, -- Sports
     [5] = { 180000, 780000 }, -- Sports Classics
     [4] = { 48000, 145000 }, -- Muscle
+    [9] = { 24000, 210000 }, -- Off-Road
+    [2] = { 48000, 165000 }, -- SUVs
+    [3] = { 95000, 155000 }, -- Coupes
     [1] = { 35000, 85000 }, -- Sedans
     [0] = { 22000, 48000 }, -- Compacts
 }
@@ -42,10 +49,15 @@ Catalog.CLASS_PRICES = {
 Catalog.FEE_PART, Catalog.FEE_LEAST = 0.015, 750
 -- Having an owned car brought to the player: a small part of its price, between these two.
 Catalog.BRING_PART, Catalog.BRING_LEAST, Catalog.BRING_MOST = 0.002, 250, 1500
+-- What the dealer pays for a car the player sells back: this part of its price.
+Catalog.SELL_PART = 0.6
 -- The most any car costs, delivery included (BuckMe's limit for one purchase).
 Catalog.MOST = 1500000
 
 -- model: the game's model name; class: GTA 5's; gta5: its GTA 5 price (only its place in the class counts).
+-- price: what it costs here, for a car GTA 5 made cheaper or dearer than the rest of its class was when the
+-- class got its prices, so that adding it moves no other car's price.
+-- retired: in no pack for now, so shown only to a player who still has it.
 Catalog.CARS = {
     { model = "zentorno_gta5", name = "Zentorno", maker = "Pegassi", class = 7, gta5 = 725000, pack = "supercars" },
     { model = "adder_gta5", name = "Adder", maker = "Truffade", class = 7, gta5 = 1000000, pack = "supercars" },
@@ -107,15 +119,44 @@ Catalog.CARS = {
     { model = "zeno_gta5", name = "Zeno", maker = "Överflöd", class = 7, gta5 = 2820000, pack = "pack4" },
     { model = "s80_gta5", name = "S80RR", maker = "Annis", class = 7, gta5 = 2575000, pack = "pack4" },
     { model = "schlagen_gta5", name = "Schlagen GT", maker = "Benefactor", class = 6, gta5 = 1300000, pack = "pack4" },
+    { model = "turismo2_gta5", name = "Turismo Classic", maker = "Grotti", class = 5, price = 290000, pack = "pack4" },
 
-    { model = "zr350_gta5", name = "ZR350", maker = "Annis", class = 6, gta5 = 1615000, pack = "pack5" },
+    { model = "zr350_gta5", name = "ZR350", maker = "Annis", class = 6, gta5 = 1615000, pack = "pack5", retired = true },
     { model = "rt3000_gta5", name = "RT3000", maker = "Dinka", class = 6, gta5 = 1715000, pack = "pack5" },
     { model = "corsita_gta5", name = "Corsita", maker = "Lampadati", class = 6, gta5 = 1795000, pack = "pack5" },
     { model = "sm722_gta5", name = "SM722", maker = "Benefactor", class = 6, gta5 = 2115000, pack = "pack5" },
 
+    { model = "champion_gta5", name = "Champion", maker = "Dewbauchee", class = 7, gta5 = 2995000, pack = "pack5" },
+    { model = "coquette6_gta5", name = "Coquette D5", maker = "Invetero", class = 6, gta5 = 1500000, pack = "pack5" },
+    { model = "coquette3_gta5", name = "Coquette BlackFin", maker = "Invetero", class = 4, price = 160000, pack = "pack5" },
+    { model = "monroe_gta5", name = "Monroe", maker = "Pegassi", class = 5, price = 240000, pack = "pack5" },
+    { model = "stinger_gta5", name = "Stinger", maker = "Grotti", class = 5, gta5 = 850000, pack = "pack5" },
+    { model = "casco_gta5", name = "Casco", maker = "Lampadati", class = 5, gta5 = 904400, pack = "pack5" },
+
     { model = "euros_gta5", name = "Euros", maker = "Annis", class = 6, gta5 = 1800000, pack = "pack6" },
     { model = "calico_gta5", name = "Calico GTF", maker = "Karin", class = 6, gta5 = 1995000, pack = "pack6" },
     { model = "locust_gta5", name = "Locust", maker = "Ocelot", class = 6, gta5 = 1625000, pack = "pack6" },
+
+    { model = "sandking_gta5", name = "Sandking XL", maker = "Vapid", class = 9, gta5 = 45000, pack = "pack7" },
+    { model = "trophytruck_gta5", name = "Trophy Truck", maker = "Vapid", class = 9, gta5 = 550000, pack = "pack7" },
+    { model = "caracara2_gta5", name = "Caracara 4x4", maker = "Vapid", class = 9, gta5 = 875000, pack = "pack7" },
+    { model = "everon_gta5", name = "Everon", maker = "Karin", class = 9, gta5 = 1475000, pack = "pack7" },
+    { model = "bodhi2_gta5", name = "Bodhi", maker = "Canis", class = 9, gta5 = 25000, pack = "pack7" },
+    { model = "mesa3_gta5", name = "Merryweather Mesa", maker = "Canis", class = 9, gta5 = 87000, pack = "pack7" },
+    { model = "kalahari_gta5", name = "Kalahari", maker = "Canis", class = 9, gta5 = 40000, pack = "pack7" },
+    { model = "brawler_gta5", name = "Brawler", maker = "Coil", class = 9, gta5 = 715000, pack = "pack7" },
+    { model = "rancherxl_gta5", name = "Rancher XL", maker = "Declasse", class = 9, gta5 = 20000, pack = "pack7" },
+    { model = "sadler_gta5", name = "Sadler", maker = "Vapid", class = 9, gta5 = 35000, pack = "pack7" },
+    { model = "yosemite3_gta5", name = "Yosemite Rancher", maker = "Declasse", class = 9, gta5 = 700000, pack = "pack7" },
+    { model = "baller_gta5", name = "Baller", maker = "Gallivanter", class = 2, gta5 = 90000, pack = "pack7" },
+    { model = "cavalcade_gta5", name = "Cavalcade", maker = "Albany", class = 2, gta5 = 60000, pack = "pack7" },
+    { model = "novak_gta5", name = "Novak", maker = "Lampadati", class = 2, gta5 = 608000, pack = "pack7" },
+    { model = "rebla_gta5", name = "Rebla GTS", maker = "Übermacht", class = 2, gta5 = 1175000, pack = "pack7" },
+    { model = "windsor_gta5", name = "Windsor", maker = "Enus", class = 3, gta5 = 845000, pack = "pack7" },
+    { model = "sabregt_gta5", name = "Sabre Turbo", maker = "Declasse", class = 4, price = 45000, pack = "pack7" },
+    { model = "voodoo_gta5", name = "Voodoo", maker = "Declasse", class = 4, price = 42000, pack = "pack7" },
+    { model = "stalion_gta5", name = "Stallion", maker = "Declasse", class = 4, gta5 = 71000, pack = "pack7" },
+    { model = "btype_gta5", name = "Roosevelt", maker = "Albany", class = 5, price = 270000, pack = "pack7" },
 
     { model = "vigilante_gta5", name = "Vigilante", maker = "Grotti", class = 7, gta5 = 3750000, pack = "vigilante" },
 }
@@ -131,15 +172,19 @@ end
 function Catalog.price_all()
     local low, high = {}, {}
     for _, car in Catalog.CARS do
-        local v = math.log(car.gta5)
-        low[car.class] = math.min(low[car.class] or v, v)
-        high[car.class] = math.max(high[car.class] or v, v)
+        if car.gta5 then
+            local v = math.log(car.gta5)
+            low[car.class] = math.min(low[car.class] or v, v)
+            high[car.class] = math.max(high[car.class] or v, v)
+        end
     end
     for _, car in Catalog.CARS do
-        local band = Catalog.CLASS_PRICES[car.class] or { 100000, 500000 }
-        local span = high[car.class] - low[car.class]
-        local part = if span > 0 then (math.log(car.gta5) - low[car.class]) / span else 0.5
-        car.price = dealer_round(band[1] + (band[2] - band[1]) * part)
+        if car.gta5 then
+            local band = Catalog.CLASS_PRICES[car.class] or { 100000, 500000 }
+            local span = high[car.class] - low[car.class]
+            local part = if span > 0 then (math.log(car.gta5) - low[car.class]) / span else 0.5
+            car.price = dealer_round(band[1] + (band[2] - band[1]) * part)
+        end
         car.fee = math.max(Catalog.FEE_LEAST, math.floor(car.price * Catalog.FEE_PART / 50 + 0.5) * 50)
         -- BuckMe takes no more than this in one purchase: no car costs more, delivery included
         if car.price + car.fee > Catalog.MOST then

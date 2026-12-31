@@ -391,6 +391,24 @@ function SCREENS.confirm(m)
     footer(m.hint)
 end
 
+-- Selling an owned car: what it is, what the dealer pays, and that it is for good.
+function SCREENS.sell(m)
+    header(m)
+    local c = m.car
+    local y = TOP + 12
+    text("Sell your car", M, y, 19, INK, { bold = true })
+    card(M, y + 34, INNER, 286)
+    car_picture(c.car, M, y + 34, INNER, m.paint, not c.installed)
+    local ty = y + 34 + INNER / 2 + 10
+    text(c.maker .. " " .. c.name, M + 12, ty, 15, INK, { bold = true, max = INNER - 24 })
+    line(ty + 26, "Bought for", m.paid)
+    box(M + 12, ty + 48, INNER - 24, 1, 0, LINE)
+    line(ty + 58, "We pay", m.worth, RED, true)
+    text("The car, its parts and its paint are gone for good.", M + 12, ty + 86, 10, GREY, { max = INNER - 24 })
+    buttons(m.buttons, m.button)
+    footer(m.hint)
+end
+
 function SCREENS.result(m)
     header(m)
     local good = m.result_good

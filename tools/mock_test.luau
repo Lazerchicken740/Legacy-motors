@@ -480,7 +480,7 @@ do
     e = Delivery.garage()[1]
     assert(on[RIMS] == rims and e.whole == Specs.WHOLE and Specs.count(e) > 50, "a record of 1.8.0 was not made whole")
 
-    -- a part comes out of the record as it went in, and 65 such cars fit in what VISE lets a script keep
+    -- a part comes out of the record as it went in, and a full garage of such cars fits in what VISE lets a script keep
     do
         local parts = {}
         for i = 1, 140 do
@@ -496,7 +496,7 @@ do
         local back = {}
         for _, p in Specs.of(entry) :: any do back[p[1]] = p[2] end
         for _, p in parts do assert(back[p[1]] == p[2], string.format("%08X did not come back", p[2])) end
-        assert((700 + 180) * #Catalog.CARS < 60000, "every car owned does not fit in 64 KB")
+        assert((700 + 180) * Delivery.MOST_CARS < 60000, "a full garage does not fit in 64 KB")
     end
 
     -- the game brings back the car that was put away: that one goes, and nothing else does

@@ -78,7 +78,7 @@ Delivery.say = say
 local function cars_in_class(id: number): { any }
     local out = {}
     for _, car in Catalog.CARS do
-        if car.class == id then
+        if car.class == id and (car.installed or not car.retired) then
             table.insert(out, car)
         end
     end
@@ -274,6 +274,10 @@ local function buy()
         result(false, "Not available", string.format("Making the %s crashed your game once, so it can't be bought. Nothing was charged.", car.name))
         return
     end
+    if Delivery.full() then
+        result(false, "Garage full", string.format("Your Garage holds %d cars. Sell one from its page in the Garage to make room. Nothing was charged.", Delivery.MOST_CARS))
+        return
+    end
     local ok, taken = charge(price)
     if not ok or taken < 0 then
         log("debit failed: bank not ready")
@@ -346,20 +350,45 @@ local function store()
     end
 end
 
+-- Sells the car on the page, once the player said so on the page before (screen "sell").
+local function sell()
+    local entry, car = app.owned.entry, app.owned.car
+    local worth = Delivery.worth(entry)
+    local done, why, paid = Delivery.sell(entry.id)
+    if not done then
+        result(false, "Not sold", why or "It could not be sold.")
+        return
+    end
+    app.owned_gone = true
+    result(true, "Sold", if paid then string.format("Your %s is sold. %s is in your bank.", car.name, Catalog.money(worth))
+        else string.format("Your %s is sold. %s will reach your bank shortly.", car.name, Catalog.money(worth)), true)
+end
+
 local function owned_buttons(): { any }
     local back = { label = "Back", run = function() goto_screen("garage") end }
+    local sale = { label = "Sell  " .. Catalog.money(Delivery.worth(app.owned.entry)), run = function()
+        goto_screen("sell")
+        app.button = 2 -- on "Keep it"
+    end }
     if not app.owned.car.installed then
-        return { back }
+        return { back, sale }
     end
     local list = { { label = "Deliver  " .. fee_words(app.owned.entry), kind = "buy", run = bring }, back }
     if Delivery.is_out(app.owned.entry.id) then
         table.insert(list, 2, { label = "Return to Garage", run = store })
+    else
+        table.insert(list, 2, sale)
     end
     return list
 end
 
 -- Where the result page goes back to: the page the order was made on.
 local function leave_result()
+    if app.owned_gone then -- sold: it has no page any more
+        app.owned_gone, app.owned = false, nil
+        goto_screen("garage")
+        return
+    end
     goto_screen(if in_garage() then "owned" else "detail")
 end
 
@@ -388,6 +417,11 @@ local function current_buttons(): { any }
         return detail_buttons()
     elseif app.screen == "owned" then
         return owned_buttons()
+    elseif app.screen == "sell" then
+        return {
+            { label = "Sell for " .. Catalog.money(Delivery.worth(app.owned.entry)), kind = "buy", run = sell },
+            { label = "Keep it", run = function() goto_screen("owned") end },
+        }
     elseif app.screen == "confirm" then
         return {
             { label = "Pay  " .. Catalog.money(total(app.car)), kind = "buy", run = buy },
@@ -554,6 +588,8 @@ local function use_app()
         use_buttons(function() goto_screen("garage") end)
     elseif app.screen == "paint" then
         use_paint()
+    elseif app.screen == "sell" then
+        use_buttons(function() goto_screen("owned") end)
     elseif app.screen == "confirm" then
         use_buttons(function() goto_screen("detail") end)
     elseif app.screen == "result" then
@@ -638,6 +674,7 @@ local function model(dt: number): any
         m.parts = Delivery.parts_count(entry)
         m.paid = Catalog.money(tonumber(entry.paid) or 0)
         m.fee = fee_words(entry)
+        m.worth = Catalog.money(Delivery.worth(entry))
     elseif app.car then
         m.car = car_model(app.car)
     end

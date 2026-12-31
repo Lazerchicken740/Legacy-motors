@@ -29,7 +29,10 @@ def biggest(mask, keep=3):
             out[lab == i] = 1
     return out
 
-FORCE_COLOUR = {"nero"}  # dark blue on a busy backdrop: go by hue
+FORCE_COLOUR = {"nero", "baller", "trophytruck", "yosemite3", "mesa3"}  # dark or on a busy backdrop: go by hue
+FORCE_WHITE = {"windsor", "rebla"}  # a pale body under a tinted light: go by brightness
+# wheels the circle search misses: x, y, radius in the 384x192 photo
+WHEELS = {"everon": [(207, 150, 40), (71, 112, 26)], "sandking": [(223, 146, 35), (63, 124, 28), (325, 150, 20)]}
 kinds = {}
 for car in cars:
     rgb = np.array(Image.open(folder / f"{car}.png").convert("RGB"))
@@ -55,9 +58,14 @@ for car in cars:
             on = ring == 1
             if on.sum() > 0 and (v_img[on] < 50).mean() > 0.45:
                 cv2.circle(wheels, (int(x), int(y)), int(r * 0.88), 1, -1)
+    for x, y, r in WHEELS.get(car, ()):
+        cv2.circle(wheels, (x, y), r, 1, -1)
     inside = (fg == 1) & (wheels == 0)
     vivid = inside & (S > 0.2) & (V > 0.2)
-    if vivid.sum() > inside.sum() * 0.12 and (np.median(V[vivid]) >= 0.35 or car in FORCE_COLOUR):  # dark greens/blues go by brightness
+    if car in FORCE_WHITE:
+        paint = inside & (V > 0.30) & (S < 0.60)
+        kind = "white"
+    elif car in FORCE_COLOUR or vivid.sum() > inside.sum() * 0.12 and (np.median(V[vivid]) >= 0.35 or car in FORCE_COLOUR):  # dark greens/blues go by brightness
         hist, _ = np.histogram(H[vivid], bins=36, range=(0, 360))
         peak = (np.argmax(hist) + 0.5) * 10
         dh = np.abs((H - peak + 180) % 360 - 180)

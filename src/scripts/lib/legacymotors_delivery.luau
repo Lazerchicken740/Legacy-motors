@@ -66,6 +66,13 @@ function Delivery.garage(): { any }
     return if type(g) == "table" then g else {}
 end
 
+-- VISE lets a script keep 64 KB and a car with every part takes up to 880 characters, so the garage holds
+-- this many. (Past that a car could be paid for and then not be kept.)
+Delivery.MOST_CARS = 68
+function Delivery.full(): boolean
+    return #Delivery.garage() >= Delivery.MOST_CARS
+end
+
 function Delivery.owned_count(model: string): number
     local n = 0
     for _, entry in Delivery.garage() do
@@ -325,7 +332,10 @@ local COPY_LEAST = 60 -- parts a record must have to know a car by
 local COPY_AGAIN = 10 -- seconds before a car that was not one is looked at again
 local copy_wait, copy_look, copy_seen = 0, nil :: any, {} :: { [string]: number }
 
+local sold: { [string]: any } = {} -- cars sold since the script started, by garage id: the game may bring one back too
+
 local function remember(id: string)
+    if sold[id] then return end -- what was on it is kept from the sale
     local entry = entry_of(id)
     local parts = if entry and entry.whole == Specs.WHOLE then Specs.of(entry) else nil
     put_away[id] = if parts and #parts >= COPY_LEAST then parts else nil
@@ -350,7 +360,7 @@ local function tick_copies(dt: number)
         elseif Specs.finish(c.watcher) then
             copy_look = nil
             for id, parts in put_away do
-                local entry = entry_of(id)
+                local entry = entry_of(id) or sold[id]
                 if entry and entry.model == c.model and Specs.alike(c.watcher, parts) then
                     log(string.format("the game brought back a second %s: taken away", entry.name))
                     take_away(c.vehicle)
@@ -369,7 +379,7 @@ local function tick_copies(dt: number)
     copy_wait = 2
     local models: { [string]: string } = {}
     for id in put_away do
-        local entry = entry_of(id)
+        local entry = entry_of(id) or sold[id]
         if entry then models[string.lower(tostring(vise.mm3_64(entry.model)))] = entry.model end
     end
     for i = 0, (tonumber(call("VISE::_POOL_SNAPSHOT", "i32->i32", 1)) or 0) - 1 do
@@ -425,6 +435,37 @@ function Delivery.store(id: string): (boolean, string?)
     end
     table.insert(storing, { id = id, vehicle = v, watcher = w })
     return true, nil
+end
+
+-- What the dealer pays for an owned car: a part of its price here, never of more than was paid for it.
+function Delivery.worth(entry: any): number
+    local car = Catalog.find(entry.model)
+    local paid = tonumber(entry.paid) or 0
+    local price = if car then math.min(car.price, paid) else paid
+    return math.max(0, math.floor(price * Catalog.SELL_PART / 50) * 50)
+end
+
+-- Sells an owned car that is in the garage: it leaves the record, then the money goes to the bank.
+-- Returns whether it was sold, why not, and whether the bank took all of the money at once.
+function Delivery.sell(id: string): (boolean, string?, boolean?)
+    if order and order.garage_id == id then
+        return false, "It is still being delivered. Wait for it to arrive first."
+    elseif Delivery.is_out(id) then
+        return false, "Return it to your garage first."
+    end
+    local g = Delivery.garage()
+    for i, entry in g do
+        if entry.id == id then
+            local worth = Delivery.worth(entry)
+            remember(id)
+            sold[id] = { model = entry.model, name = entry.name }
+            table.remove(g, i)
+            vise.storage.set("garage", g)
+            log(string.format("%s sold for %d (%s)", tostring(entry.name), worth, id))
+            return true, nil, worth <= 0 or Delivery.give_back(worth)
+        end
+    end
+    return false, "It is not in your garage any more."
 end
 
 -- Tells the player when a car of theirs was wrecked: it can be brought again.

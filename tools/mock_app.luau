@@ -33,6 +33,9 @@ local function native_call(name: string, sig: string, ...: any): ...any
         return a[1] ~= key_of("vigilante_gta5") -- every car but the Vigilante: its pack is "not installed"
     elseif name == "VISE::_GET_BANK_BALANCE" then
         return bank
+    elseif name == "VISE::_BANK_CREDIT" then
+        bank += a[1]
+        return a[1]
     elseif name == "VISE::_BANK_DEBIT" then
         -- as in the game: a large sum in one go is refused even with plenty in the bank
         if a[1] > bank or a[1] > 2000000 then return 0 end
@@ -188,7 +191,7 @@ assert(shows("Sports"), "right did not go to Sports")
 frame("left"); frame()
 for _ = 1, 20 do frame() end
 shot("store")
-for _ = 1, 6 do -- every class, and never the garage among them
+for _ = 1, 9 do -- every class, and never the garage among them
     frame("right"); frame()
     assert(not shows("My Garage"), "the garage is among the store's classes")
 end
@@ -340,6 +343,40 @@ do
     assert(told == 1, "told more than once while the phone is out")
     for _ = 1, 10 do home = false; t:tick(0.5); home = true; t:tick(0.5) end
     assert(told == 5, "the hint never stops: " .. told)
+end
+-- selling: asked twice, the first answer being to keep it
+frame("back"); opened(); frame()
+do
+    storage.garage = { { id = "s-1", model = "dukes_gta5", name = "Dukes", paint = 0, paid = 48750 },
+        { id = "s-2", model = "zion3_gta5", name = "Zion Classic", paint = 0, paid = 1000 } }
+    frame(); frame("up"); frame("up"); frame()
+    while not (shows("Sell  $")) do
+        frame("accept"); frame()
+        if not shows("Bought for") or not shows("$48,750") then frame("back"); frame("down"); frame() end
+    end
+    shot("owned2")
+    local had = bank
+    frame("down"); frame("accept"); frame()
+    assert(shows("Sell your car") and shows("Keep it") and shows("$28,800"), "no page asking whether to sell, or a wrong price")
+    shot("sell")
+    frame("accept"); frame()
+    assert(#storage.garage == 2 and bank == had and shows("Bought for") and not shows("Sell your car"), "the first press sold the car")
+    frame("down"); frame("accept"); frame(); frame("up"); frame("accept"); frame()
+    assert(shows("Sold") and #storage.garage == 1 and storage.garage[1].id == "s-2" and bank == had + 28800, "not sold, or not paid")
+    shot("sold")
+    frame("accept"); frame()
+    assert(shows("My Garage") and shows("Zion Classic"), "after a sale the garage is not shown")
+    -- full: nothing more is sold to the player, and it says what to do
+    for i = #storage.garage + 1, MyDelivery.MOST_CARS do
+        table.insert(storage.garage, { id = "f-" .. i, model = "kanjo_gta5", name = "Blista Kanjo", paint = 0, paid = 3 })
+    end
+    frame("tab_right"); frame(); bank = 5000000
+    while not shows("Buy Now") do frame("accept"); frame(); if not shows("Buy Now") then frame("back"); opened(); frame("down"); frame() end end
+    frame("accept"); frame(); frame("accept"); frame()
+    assert(shows("Garage full") and bank == 5000000 and #storage.garage == MyDelivery.MOST_CARS, "a car was sold to a full garage")
+    shot("full")
+    frame("accept"); frame(); frame("back"); frame(); frame("tab_right"); frame()
+    assert(shows("My Garage"), "not back in the garage")
 end
 -- an empty garage
 storage.garage = {}

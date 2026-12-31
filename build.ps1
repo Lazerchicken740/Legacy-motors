@@ -14,6 +14,10 @@ $src = "$root\src"
 $out = "$root\out\$Version"
 if (Test-Path -LiteralPath $out) { throw "$out is there already: bump the version or remove it" }
 
+# the car photos are kept as one file on GitHub (368 pictures)
+$photos = "$src\scripts\legacymotors_assets\cars"
+if (Test-Path "$root\car-photos.zip") { Expand-Archive "$root\car-photos.zip" $photos -Force }
+
 if ($Luau) { & "$root\tools\test.ps1" -Luau $Luau }
 
 $tree = "$out\tree"
@@ -71,7 +75,8 @@ is brought to the road nearest you.
 
 The Garage (LB/RB, or Q/E) keeps every car you bought, by its own name, with its colour and the parts you have
 fitted since. For a small fee it is brought to you again, as you had it, also after you wrecked it. A car that is
-out has a red car icon on the map; Return to Garage, on its page, puts it back for free. The app
+out has a red car icon on the map; Return to Garage, on its page, puts it back for free. Sell, on the page of a
+car that is in the garage, sells it for 60% of its price. The garage holds 68 cars. The app
 keeps this record itself: these cars are not in Scooter Brothers.
 
 Works with any of the GTA 5 Cars packs installed, all of them, or none (then every car is greyed out).
