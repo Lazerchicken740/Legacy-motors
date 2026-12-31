@@ -48,4 +48,3 @@ This makes the release zip in `out\1.10.0`.
 
 - VISE's Luau libraries: MIT License, in `src/scripts/legacymotors_assets/VISE-Luau-library-MIT-legacymotors.txt`
 - Roboto lettering: Google, Apache License 2.0
-- Car photos in the store: from Grand Theft Auto V by Rockstar Games; six are screenshots of the pack cars in GTA 6
